@@ -37,6 +37,10 @@
     "type": "git",
     "url": "https://github.com/android-notes/react-native-offscreen-shot.git"
   },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "peerDependencies": {
     "react": "*",
     "react-native": ">=0.73.0"
