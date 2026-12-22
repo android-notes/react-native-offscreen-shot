@@ -8,19 +8,12 @@ High-performance Android View screenshot library for React Native powered by **o
 
 ## Comparison in Action
 
-The same target View contains a `TextureView` rendering on `SurfaceTexture`, a gradient clipped via `View.setClipToOutline(true)`, and an Android 12+ `RenderEffect` blur. Below are the original PNG outputs captured on an Android emulator (React Native 0.89, Fabric + TurboModule):
+The same target View contains a `TextureView` rendering on `SurfaceTexture`, a gradient clipped via `View.setClipToOutline(true)`, and an Android 12+ `RenderEffect` blur. Below are the original on-screen View and the raw PNG outputs captured on an Android emulator (React Native 0.89, Fabric + TurboModule):
 
-| `react-native-offscreen-shot` (`useOffscreenHardware: true`) | Software Canvas (`useOffscreenHardware: false`) |
-| :---: | :---: |
-| <img src="./docs/compare-offscreen.png" width="380" alt="Offscreen hardware output" /> | <img src="./docs/compare-software.png" width="380" alt="Software Canvas output" /> |
-| `TextureView` frame, rounded outline clipping (with transparent corners), and `RenderEffect` blur all preserved | `TextureView` frame missing; square corners (outline clipping ignored); `RenderEffect` blur ignored |
-
-<details>
-<summary>Full Android Emulator Demo Screenshot</summary>
-<p align="center">
-  <img src="./docs/demo-screenshot.png" width="360" alt="Android emulator demo screenshot" />
-</p>
-</details>
+| Original View (On-Screen) | `react-native-offscreen-shot` (Hardware) | Software Canvas (`view.draw`) |
+| :---: | :---: | :---: |
+| <img src="./docs/compare-original.png" width="320" alt="Original on-screen View" /> | <img src="./docs/compare-offscreen.png" width="320" alt="Offscreen hardware output" /> | <img src="./docs/compare-software.png" width="320" alt="Software Canvas output" /> |
+| Live View rendered on Android screen | `TextureView` frame, rounded outline clipping (transparent corners), and `RenderEffect` blur all preserved | `TextureView` frame missing; square corners (outline clipping ignored); `RenderEffect` blur ignored |
 
 ## Why Offscreen Hardware Rendering?
 

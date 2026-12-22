@@ -8,19 +8,12 @@
 
 ## 实测对比（TextureView / 圆角裁剪 / RenderEffect 模糊）
 
-同一个目标 View 内同时包含基于 `SurfaceTexture` 绘制的 `TextureView`、通过 `View.setClipToOutline(true)` 实现的圆角裁剪，以及 Android 12+ `RenderEffect` 高斯模糊。以下为在 Android 模拟器（React Native 0.89，Fabric + TurboModule）上直接导出的原始 PNG 截图对比：
+同一个目标 View 内同时包含基于 `SurfaceTexture` 绘制的 `TextureView`、通过 `View.setClipToOutline(true)` 实现的圆角裁剪，以及 Android 12+ `RenderEffect` 高斯模糊。以下为在 Android 模拟器（React Native 0.89，Fabric + TurboModule）上的屏幕原图与两种截图方案导出的原始 PNG 对比：
 
-| `react-native-offscreen-shot`（`useOffscreenHardware: true`） | Software Canvas（`useOffscreenHardware: false`） |
-| :---: | :---: |
-| <img src="./docs/compare-offscreen.png" width="380" alt="离屏硬件渲染截图输出" /> | <img src="./docs/compare-software.png" width="380" alt="软件 Canvas 截图输出" /> |
-| `TextureView` 画面、圆角轮廓裁剪（保留透明外角）与 `RenderEffect` 模糊全部完整保留 | `TextureView` 画面缺失（黑屏）；圆角轮廓裁剪失效呈直角；`RenderEffect` 模糊丢失 |
-
-<details>
-<summary>查看 Android 模拟器完整演示界面截图</summary>
-<p align="center">
-  <img src="./docs/demo-screenshot.png" width="360" alt="Android 模拟器完整演示界面截图" />
-</p>
-</details>
+| 屏幕原图（Live View） | `react-native-offscreen-shot`（硬件截图） | Software Canvas（软件截图） |
+| :---: | :---: | :---: |
+| <img src="./docs/compare-original.png" width="320" alt="屏幕原图" /> | <img src="./docs/compare-offscreen.png" width="320" alt="离屏硬件渲染截图输出" /> | <img src="./docs/compare-software.png" width="320" alt="软件 Canvas 截图输出" /> |
+| 模拟器屏幕实际渲染效果 | `TextureView` 画面、圆角轮廓裁剪（保留透明外角）与 `RenderEffect` 模糊全部完整保留 | `TextureView` 画面缺失（黑屏）；圆角轮廓裁剪失效呈直角；`RenderEffect` 模糊丢失 |
 
 ## 为什么选择离屏硬件渲染？
 
