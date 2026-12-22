@@ -6,13 +6,29 @@
 
 基于 **Android 10+ 离屏硬件渲染**（`RenderNode` + `HardwareRenderer` + `ImageReader`）的高性能 React Native Android 截图库，内置大图分块拼接与软件 `Canvas` 自动回退。
 
+## 实测对比（TextureView / 圆角裁剪 / RenderEffect 模糊）
+
+同一个目标 View 内同时包含基于 `SurfaceTexture` 绘制的 `TextureView`、通过 `View.setClipToOutline(true)` 实现的圆角裁剪，以及 Android 12+ `RenderEffect` 高斯模糊。以下为在 Android 模拟器（React Native 0.89，Fabric + TurboModule）上直接导出的原始 PNG 截图对比：
+
+| Software Canvas（`useOffscreenHardware: false`） | `react-native-offscreen-shot`（`useOffscreenHardware: true`） |
+| :---: | :---: |
+| <img src="./docs/compare-software.png" width="320" alt="软件 Canvas 截图输出" /> | <img src="./docs/compare-offscreen.png" width="320" alt="离屏硬件渲染截图输出" /> |
+| `TextureView` 画面缺失（黑屏）；圆角轮廓裁剪失效呈直角；`RenderEffect` 模糊丢失 | `TextureView` 画面、圆角轮廓裁剪（保留透明外角）与 `RenderEffect` 模糊全部完整保留 |
+
+<details>
+<summary>查看 Android 模拟器完整演示界面截图</summary>
+<p align="center">
+  <img src="./docs/demo-screenshot.png" width="300" alt="Android 模拟器完整演示界面截图" />
+</p>
+</details>
+
 ## 为什么选择离屏硬件渲染？
 
-| 方案 | 硬件位图 / `RenderEffect` / 圆角裁剪 | 超出窗口区域与滚动后长图 | 超大 View（> 4096 px） |
-| --- | --- | --- | --- |
-| 软件 `view.draw(canvas)` | 丢失硬件特效，遇到 `HARDWARE` Bitmap 直接崩溃 | 支持 | 单张超大软件画布 |
-| `PixelCopy` | 支持 | 仅截取窗口上一帧，窗口外空白，刚 `scrollTo()` 后易截到旧帧 | 不支持 |
-| **离屏 `RenderNode` + `HardwareRenderer`** | **完整保留 GPU 渲染效果** | **直接录制当前 DisplayList，无需等待下一帧** | **自动分块拼接，内存受控** |
+| 方案 | `TextureView` | 硬件位图 / `RenderEffect` / 圆角轮廓裁剪 | 超出窗口区域与滚动后长图 | 超大 View（> 4096 px） |
+| --- | --- | --- | --- | --- |
+| 软件 `view.draw(canvas)` | 缺失 / 黑屏 | 丢失硬件特效，遇到 `HARDWARE` Bitmap 直接崩溃 | 支持 | 单张超大软件画布 |
+| `PixelCopy` | 支持（仅窗口内） | 支持（会混入父级/窗口背景） | 仅截取窗口上一帧，窗口外空白，刚 `scrollTo()` 后易截到旧帧 | 不支持 |
+| **离屏 `RenderNode` + `HardwareRenderer`** | **完整保留渲染帧** | **完整保留 GPU 效果与透明背景** | **直接录制当前 DisplayList，无需等待下一帧** | **自动分块拼接，内存受控** |
 
 ### 核心特性
 

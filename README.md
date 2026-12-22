@@ -6,13 +6,29 @@
 
 High-performance Android View screenshot library for React Native powered by **offscreen hardware rendering** (`RenderNode` + `HardwareRenderer` + `ImageReader` on Android 10+ / API 29+), with automatic **tiled stitching** for long views and graceful software `Canvas` fallback.
 
+## Comparison in Action
+
+The same target View contains a `TextureView` rendering on `SurfaceTexture`, a gradient clipped via `View.setClipToOutline(true)`, and an Android 12+ `RenderEffect` blur. Below are the original PNG outputs captured on an Android emulator (React Native 0.89, Fabric + TurboModule):
+
+| Software Canvas (`useOffscreenHardware: false`) | `react-native-offscreen-shot` (`useOffscreenHardware: true`) |
+| :---: | :---: |
+| <img src="./docs/compare-software.png" width="320" alt="Software Canvas output" /> | <img src="./docs/compare-offscreen.png" width="320" alt="Offscreen hardware output" /> |
+| `TextureView` frame missing; square corners (outline clipping ignored); `RenderEffect` blur ignored | `TextureView` frame, rounded outline clipping (with transparent corners), and `RenderEffect` blur all preserved |
+
+<details>
+<summary>Full Android Emulator Demo Screenshot</summary>
+<p align="center">
+  <img src="./docs/demo-screenshot.png" width="300" alt="Android emulator demo screenshot" />
+</p>
+</details>
+
 ## Why Offscreen Hardware Rendering?
 
-| Approach | HARDWARE Bitmaps / `RenderEffect` / Outline Clipping | Off-Window & Post-Scroll Content | Long Views (> 4096 px) |
-| --- | --- | --- | --- |
-| Software `view.draw(canvas)` | Drops hardware effects & crashes on `HARDWARE` bitmaps | Supported | Single huge software canvas |
-| `PixelCopy` | Supported | Only copies last window frame; off-window clipped & stale after `scrollTo()` | Not supported |
-| **Offscreen `RenderNode` + `HardwareRenderer`** | **Full GPU fidelity** | **Renders live display lists immediately** | **Bounded-memory tiled stitching** |
+| Approach | `TextureView` | `HARDWARE` Bitmaps / `RenderEffect` / Outline Clipping | Off-Window & Post-Scroll Content | Long Views (> 4096 px) |
+| --- | --- | --- | --- | --- |
+| Software `view.draw(canvas)` | Blank / missing | Drops hardware effects & crashes on `HARDWARE` bitmaps | Supported | Single huge software canvas |
+| `PixelCopy` | Supported (on-screen only) | Supported (includes ancestor background) | Only copies last window frame; off-window clipped & stale after `scrollTo()` | Not supported |
+| **Offscreen `RenderNode` + `HardwareRenderer`** | **Full frame preserved** | **Full GPU fidelity & transparent background preserved** | **Renders live display lists immediately** | **Bounded-memory tiled stitching** |
 
 ### Key Implementation Highlights
 
